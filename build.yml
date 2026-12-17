@@ -1,0 +1,20 @@
+name: Build Windows app
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -c "import tkinter, db2kpi.engine; print('imports ok')"
+      - run: pyinstaller --onefile --windowed --name DB2-KPI-Updater --collect-submodules lxml app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DB2-KPI-Updater
+          path: dist/DB2-KPI-Updater.exe
